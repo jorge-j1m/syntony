@@ -1,0 +1,47 @@
+{
+  "name": "syntony",
+  "version": "0.1.0",
+  "description": "An embedded, decentralized, in-process shared-state primitive. A shared object any instance of your app can read and write instantly, which syncs itself across the fleet with no server to run.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "proto",
+    "vectors"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "keywords": [
+    "crdt",
+    "gossip",
+    "swim",
+    "distributed",
+    "eventual-consistency",
+    "feature-flags",
+    "decentralized",
+    "hlc"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.19.21",
+    "@vitest/coverage-v8": "^2.1.8",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

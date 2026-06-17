@@ -1,0 +1,50 @@
+{
+  "description": "CRDT merge (§6.4). A store is a list of entries keyed by `key`; `value`/`writer` are hex (empty string = empty bytes); hlc fields are unsigned-64-bit decimal strings. expected = merge(a, b), which MUST equal merge(b, a).",
+  "writers": {
+    "WA": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "WB": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "W1": "01000000000000000000000000000000",
+    "W2": "02000000000000000000000000000000"
+  },
+  "cases": [
+    {
+      "name": "last-write-wins by HLC",
+      "a": [{ "key": "k", "value": "01", "deleted": false, "hlc": { "physical": "5", "logical": "0" }, "writer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }],
+      "b": [{ "key": "k", "value": "02", "deleted": false, "hlc": { "physical": "8", "logical": "0" }, "writer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }],
+      "expected": [{ "key": "k", "value": "02", "deleted": false, "hlc": { "physical": "8", "logical": "0" }, "writer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }]
+    },
+    {
+      "name": "writer tie-break on equal HLC (higher writer wins)",
+      "a": [{ "key": "k", "value": "01", "deleted": false, "hlc": { "physical": "5", "logical": "0" }, "writer": "01000000000000000000000000000000" }],
+      "b": [{ "key": "k", "value": "02", "deleted": false, "hlc": { "physical": "5", "logical": "0" }, "writer": "02000000000000000000000000000000" }],
+      "expected": [{ "key": "k", "value": "02", "deleted": false, "hlc": { "physical": "5", "logical": "0" }, "writer": "02000000000000000000000000000000" }]
+    },
+    {
+      "name": "later tombstone beats earlier value",
+      "a": [{ "key": "k", "value": "2a", "deleted": false, "hlc": { "physical": "5", "logical": "0" }, "writer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }],
+      "b": [{ "key": "k", "value": "", "deleted": true, "hlc": { "physical": "6", "logical": "0" }, "writer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }],
+      "expected": [{ "key": "k", "value": "", "deleted": true, "hlc": { "physical": "6", "logical": "0" }, "writer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }]
+    },
+    {
+      "name": "later value un-deletes earlier tombstone",
+      "a": [{ "key": "k", "value": "", "deleted": true, "hlc": { "physical": "5", "logical": "0" }, "writer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }],
+      "b": [{ "key": "k", "value": "09", "deleted": false, "hlc": { "physical": "6", "logical": "0" }, "writer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }],
+      "expected": [{ "key": "k", "value": "09", "deleted": false, "hlc": { "physical": "6", "logical": "0" }, "writer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }]
+    },
+    {
+      "name": "absent loses to present (union of keys)",
+      "a": [{ "key": "x", "value": "01", "deleted": false, "hlc": { "physical": "1", "logical": "0" }, "writer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }],
+      "b": [{ "key": "y", "value": "02", "deleted": false, "hlc": { "physical": "1", "logical": "0" }, "writer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }],
+      "expected": [
+        { "key": "x", "value": "01", "deleted": false, "hlc": { "physical": "1", "logical": "0" }, "writer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+        { "key": "y", "value": "02", "deleted": false, "hlc": { "physical": "1", "logical": "0" }, "writer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+      ]
+    },
+    {
+      "name": "idempotent on identical entries",
+      "a": [{ "key": "k", "value": "07", "deleted": false, "hlc": { "physical": "3", "logical": "2" }, "writer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }],
+      "b": [{ "key": "k", "value": "07", "deleted": false, "hlc": { "physical": "3", "logical": "2" }, "writer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }],
+      "expected": [{ "key": "k", "value": "07", "deleted": false, "hlc": { "physical": "3", "logical": "2" }, "writer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }]
+    }
+  ]
+}

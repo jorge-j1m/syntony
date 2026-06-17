@@ -1,0 +1,13 @@
+{
+  "description": "Node id encoding (§8). typeid cases pin the UUIDv7 bytes <-> TypeID string mapping (Crockford base32, node_ prefix). writerCompare cases pin the unsigned big-endian tie-break (§8.3): expected = sign(compareWriter(a, b)).",
+  "typeid": [
+    { "name": "canonical TypeID conformance vector", "uuidHex": "01890a5dac96774bbcceb302099a8057", "typeid": "node_01h455vb4pex5vsknk084sn02q" },
+    { "name": "all-zero id", "uuidHex": "00000000000000000000000000000000", "typeid": "node_00000000000000000000000000" }
+  ],
+  "writerCompare": [
+    { "name": "equal", "a": "01000000000000000000000000000000", "b": "01000000000000000000000000000000", "expected": 0 },
+    { "name": "unsigned: 0xaa > 0x01", "a": "aa000000000000000000000000000000", "b": "01000000000000000000000000000000", "expected": 1 },
+    { "name": "lower first byte loses", "a": "01000000000000000000000000000000", "b": "02000000000000000000000000000000", "expected": -1 },
+    { "name": "first differing byte decides, later bytes ignored", "a": "00000000001000000000000000000000", "b": "00000000000f0000000000000000ffff", "expected": 1 }
+  ]
+}

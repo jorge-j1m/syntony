@@ -1,0 +1,10 @@
+{
+  "description": "HLC total-order comparison (§7.4). physical/logical are unsigned-64-bit decimal strings. expected is sign(compareHlc(a,b)).",
+  "cases": [
+    { "name": "physical dominates", "a": { "physical": "5", "logical": "99" }, "b": { "physical": "6", "logical": "0" }, "expected": -1 },
+    { "name": "logical breaks physical tie", "a": { "physical": "5", "logical": "1" }, "b": { "physical": "5", "logical": "2" }, "expected": -1 },
+    { "name": "equal is zero", "a": { "physical": "5", "logical": "1" }, "b": { "physical": "5", "logical": "1" }, "expected": 0 },
+    { "name": "greater physical", "a": { "physical": "6", "logical": "0" }, "b": { "physical": "5", "logical": "99" }, "expected": 1 },
+    { "name": "unsigned 64-bit max is greatest", "a": { "physical": "18446744073709551615", "logical": "0" }, "b": { "physical": "0", "logical": "0" }, "expected": 1 }
+  ]
+}

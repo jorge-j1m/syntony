@@ -1,0 +1,12 @@
+{
+  "description": "HLC clock update rules (§7.3). op=local uses tickLocal(clock, now); op=receive uses tickReceive(clock, observed, now). All numbers are unsigned-64-bit decimal strings.",
+  "cases": [
+    { "name": "local advances to wall clock", "op": "local", "clock": { "physical": "5", "logical": "7" }, "now": "10", "expected": { "physical": "10", "logical": "0" } },
+    { "name": "local same millisecond bumps logical", "op": "local", "clock": { "physical": "5", "logical": "7" }, "now": "5", "expected": { "physical": "5", "logical": "8" } },
+    { "name": "local past wall clock still bumps logical", "op": "local", "clock": { "physical": "5", "logical": "7" }, "now": "3", "expected": { "physical": "5", "logical": "8" } },
+    { "name": "receive wall clock strictly greatest", "op": "receive", "clock": { "physical": "5", "logical": "9" }, "observed": { "physical": "6", "logical": "4" }, "now": "10", "expected": { "physical": "10", "logical": "0" } },
+    { "name": "receive local and observed tie and lead", "op": "receive", "clock": { "physical": "7", "logical": "2" }, "observed": { "physical": "7", "logical": "5" }, "now": "3", "expected": { "physical": "7", "logical": "6" } },
+    { "name": "receive local physical leads", "op": "receive", "clock": { "physical": "9", "logical": "3" }, "observed": { "physical": "6", "logical": "4" }, "now": "3", "expected": { "physical": "9", "logical": "4" } },
+    { "name": "receive observed physical leads", "op": "receive", "clock": { "physical": "6", "logical": "4" }, "observed": { "physical": "9", "logical": "3" }, "now": "3", "expected": { "physical": "9", "logical": "4" } }
+  ]
+}

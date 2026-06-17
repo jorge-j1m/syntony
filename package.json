@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "description": "An embedded, decentralized, in-process shared-state primitive. A shared object any instance of your app can read and write instantly, which syncs itself across the fleet with no server to run.",
   "license": "Apache-2.0",
+  "author": "Jorge Jimenez <npm@jorgejim.com>",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -26,7 +30,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [
     "crdt",
